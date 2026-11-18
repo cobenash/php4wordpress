@@ -1,4 +1,13 @@
-FROM php:8.3-apache-bullseye
+FROM php:8.3-apache-trixie
+
+# TG-4887：官方 php:8.3-apache-bullseye 停在 PHP 8.3.24／Apache 2.4.62，換成官方現在的 base（Debian 13 trixie，PHP 8.3 最新修正版）。
+# Apache 升到 trixie 安全來源的最新版（2.4.71-1~deb13u1 起），不鎖版本。
+RUN set -eux; \
+	apt-get update; \
+	apt-get install -y --only-upgrade --no-install-recommends apache2 apache2-bin apache2-data apache2-utils; \
+	rm -rf /var/lib/apt/lists/*; \
+	dpkg --compare-versions "$(dpkg-query -W -f='${Version}' apache2-bin)" ge '2.4.71'; \
+	apache2 -v
 
 # install the PHP extensions we need
 RUN set -eux; \
@@ -46,6 +55,8 @@ RUN set -eux; \
 	apt-mark manual $savedAptMark; \
 	ldd "$(php -r 'echo ini_get("extension_dir");')"/*.so \
 		| awk '/=>/ { print $3 }' \
+		| sort -u \
+		| xargs -r readlink -f \
 		| sort -u \
 		| xargs -r dpkg-query -S \
 		| cut -d: -f1 \
