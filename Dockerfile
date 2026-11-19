@@ -1,5 +1,9 @@
 FROM php:8.3-apache-trixie
 
+# TG-4913：官方 base 還沒更新到 2026-11-19 的安全性修正版 8.3.37（時區快取 use-after-free
+# CVE-2026-129496、Session、Phar、SOAP 等）時，讓建置直接失敗，不要悄悄推出舊版。
+RUN php -r 'exit(version_compare(PHP_VERSION, "8.3.37", "<") ? 1 : 0);'
+
 # TG-4887：官方 php:8.3-apache-bullseye 停在 PHP 8.3.24／Apache 2.4.62，換成官方現在的 base（Debian 13 trixie，PHP 8.3 最新修正版）。
 # Apache 升到 trixie 安全來源的最新版（2.4.71-1~deb13u1 起），不鎖版本。
 RUN set -eux; \
