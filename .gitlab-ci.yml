@@ -22,8 +22,9 @@ before_script:
 build:
   stage: build
   script:
-    - docker pull $CI_REGISTRY_IMAGE:$DOCKER_TAG || true
-    - docker build --cache-from $CI_REGISTRY_IMAGE:$DOCKER_TAG --tag $CI_REGISTRY_IMAGE:$DOCKER_TAG .
+    # --pull --no-cache：用 --cache-from 時 Dockerfile 沒變就每層都命中快取，
+    # 重建拿不到新的 base 映像與套件更新（TG-4913，和 php4drupal 相同）。
+    - docker build --pull --no-cache --tag $CI_REGISTRY_IMAGE:$DOCKER_TAG .
     - docker push $CI_REGISTRY_IMAGE:$DOCKER_TAG
 
 push:
