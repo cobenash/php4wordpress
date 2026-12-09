@@ -13,6 +13,14 @@ RUN set -eux; \
 	dpkg --compare-versions "$(dpkg-query -W -f='${Version}' apache2-bin)" ge '2.4.71'; \
 	apache2 -v
 
+# TG-5128（2026-12-09）：官方 base 只會隔幾週重建一次（php:8.3-apache-trixie 最後一次是 11/26），
+# 只升 apache 的話重建拿不到 Debian 之後發的修補（glibc 2.41-12+deb13u6 CVE-2026-136270、OpenSSL 等）。
+# 所有系統套件升到 trixie 安全來源的最新版，不鎖版本，每次重建都跟著最新的修補。
+RUN set -eux; \
+	apt-get update; \
+	DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends; \
+	rm -rf /var/lib/apt/lists/*
+
 # install the PHP extensions we need
 RUN set -eux; \
 	\
